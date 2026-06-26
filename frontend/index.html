@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Occasion Desk — Birthday & Anniversary Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="confetti-field" id="confettiField" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <p class="eyebrow">Internal HR Tool</p>
+      <h1 class="wordmark">The Occasion Desk</h1>
+      <p class="tagline">Upload the roster, find who's celebrating this week, print the card.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="panel" id="panel-upload">
+      <div class="panel-label"><span class="stub-num">01</span> Roster</div>
+      <h2 class="panel-title">Upload the employee sheet</h2>
+      <p class="panel-copy">
+        An .xlsx file with columns <code>Employee Name</code>, <code>DOB</code> (or
+        <code>Date of Birth</code>) and <code>DOJ</code> (or <code>Date of Joining</code>),
+        plus optional <code>Department</code> / <code>Email</code>.
+        We'll scan it for anyone with a birthday or work anniversary in the next
+        <input type="number" id="daysAhead" value="7" min="1" max="90" /> days.
+      </p>
+
+      <label class="dropzone" id="dropzone" for="excelFile">
+        <input type="file" id="excelFile" accept=".xlsx,.xls" hidden />
+        <span class="dropzone-icon">✦</span>
+        <span class="dropzone-text" id="dropzoneText">Drop the .xlsx here, or click to browse</span>
+        <span class="dropzone-sub">Nothing leaves your machine — this calls your own local backend.</span>
+      </label>
+
+      <div class="row-actions">
+        <button class="btn btn-ghost" id="downloadSample">Download sample sheet format</button>
+        <button class="btn btn-primary" id="scanBtn" disabled>Scan roster</button>
+      </div>
+
+      <p class="status-line" id="uploadStatus"></p>
+    </section>
+
+    <section class="panel" id="panel-events" hidden>
+      <div class="panel-label"><span class="stub-num">02</span> This week's occasions</div>
+      <h2 class="panel-title" id="eventsTitle">Found 0 upcoming events</h2>
+      <div class="ticket-rail" id="ticketRail"></div>
+    </section>
+
+    <section class="panel" id="panel-style" hidden>
+      <div class="panel-label"><span class="stub-num">03</span> Card style</div>
+      <h2 class="panel-title">Choose a background for each occasion</h2>
+      <p class="panel-copy">Pick AI or your own template separately for birthdays and work anniversaries. Templates can be <code>.pptx</code> or image files.</p>
+
+      <div class="event-style-group">
+        <h3 class="event-style-title is-birthday">Birthday cards</h3>
+        <div class="style-choice">
+          <label class="choice-card">
+            <input type="radio" name="birthdayBgMode" value="ai" checked />
+            <div>
+              <strong>Generate with free AI</strong>
+              <p>A fresh festive background for each birthday card.</p>
+            </div>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="birthdayBgMode" value="template" />
+            <div>
+            <strong>Use my birthday template</strong>
+            <p>Upload your .pptx (or image). We fill in <code>Dear Name</code> and the birthday message — your design stays exactly as-is.</p>
+            </div>
+          </label>
+        </div>
+        <div class="template-upload" id="birthdayTemplateBox" hidden>
+          <label class="dropzone dropzone-small" for="birthdayTemplateFile">
+            <input type="file" id="birthdayTemplateFile" accept=".pptx,.ppt,.png,.jpg,.jpeg,.webp,image/*" hidden />
+            <span class="dropzone-icon">⬆</span>
+            <span class="dropzone-text" id="birthdayTemplateText">Upload birthday template (.pptx or image)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="event-style-group">
+        <h3 class="event-style-title is-anniversary">Work anniversary cards</h3>
+        <div class="style-choice">
+          <label class="choice-card">
+            <input type="radio" name="anniversaryBgMode" value="ai" checked />
+            <div>
+              <strong>Generate with free AI</strong>
+              <p>A fresh corporate celebration background for each anniversary card.</p>
+            </div>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="anniversaryBgMode" value="template" />
+            <div>
+            <strong>Use my anniversary template</strong>
+            <p>Upload your .pptx (or image). We fill in <code>Dear Name</code>, the date, and anniversary year in the message body.</p>
+            </div>
+          </label>
+        </div>
+        <div class="template-upload" id="anniversaryTemplateBox" hidden>
+          <label class="dropzone dropzone-small" for="anniversaryTemplateFile">
+            <input type="file" id="anniversaryTemplateFile" accept=".pptx,.ppt,.png,.jpg,.jpeg,.webp,image/*" hidden />
+            <span class="dropzone-icon">⬆</span>
+            <span class="dropzone-text" id="anniversaryTemplateText">Upload anniversary template (.pptx or image)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="text-color-row">
+        <label for="textColor">Text colour</label>
+        <input type="color" id="textColor" value="#ffffff" />
+      </div>
+
+      <div class="row-actions">
+        <button class="btn btn-primary btn-large" id="generateBtn" disabled>Generate cards for everyone above</button>
+      </div>
+      <p class="status-line" id="generateStatus"></p>
+    </section>
+
+    <section class="panel" id="panel-gallery" hidden>
+      <div class="panel-label"><span class="stub-num">04</span> Ready to send</div>
+      <h2 class="panel-title">Generated cards</h2>
+      
+      <div id="emailExcelSection" class="email-excel-section" hidden>
+        <p class="panel-copy">
+          <strong>Email addresses needed:</strong> The uploaded Excel doesn't contain an Email column. 
+          Upload a separate Excel file with <code>Employee Name</code> and <code>Email</code> columns to enable email scheduling.
+        </p>
+        <label class="dropzone dropzone-small" for="emailExcelFile">
+          <input type="file" id="emailExcelFile" accept=".xlsx,.xls" hidden />
+          <span class="dropzone-icon">📧</span>
+          <span class="dropzone-text" id="emailExcelText">Upload email Excel sheet</span>
+        </label>
+        <p class="status-line" id="emailExcelStatus"></p>
+      </div>
+      
+      <div class="gallery" id="gallery"></div>
+      
+      <div class="queue-status-section" id="queueStatusSection" hidden>
+        <h3 class="queue-status-title">Email Queue Status</h3>
+        <p class="panel-copy">Emails will be sent automatically at 9:00 AM on the scheduled date via Outlook.</p>
+        <button class="btn btn-ghost" id="refreshQueueBtn">Refresh Queue</button>
+        <div class="queue-list" id="queueList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot-note">
+    <p>Open the app at <code>http://localhost:8000/app/</code> after starting the backend. API: <code id="apiBaseLabel"></code> <span id="backendStatus"></span></p>
+  </footer>
+
+<script src="app.js"></script>
+</body>
+</html>

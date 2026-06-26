@@ -1,0 +1,10 @@
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pandas
+openpyxl>=3.1.5
+pillow>=10.4.0
+requests==2.32.3
+python-multipart==0.0.9
+python-pptx>=1.0.0
+pywin32>=306; sys_platform == "win32"
+sib-api-v3-sdk
